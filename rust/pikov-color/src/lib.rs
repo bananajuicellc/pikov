@@ -1,4 +1,4 @@
-use fixed::types::extra::U8;
+use fixed::types::extra::{U8, U11};
 use fixed::{FixedI16, FixedU8};
 use fixed_exp2::FixedPowF;
 
@@ -7,22 +7,22 @@ const OETF_LINEAR_THRESHOLD: FixedU8<U8> = match FixedU8::from_ascii(b"0.040") {
     Err(_) => panic!("hardcoded threshold should be valid"),
 };
 
-const INVERSE_OETF_LINEAR_THRESHOLD: FixedU8<U8> = match FixedU8::from_ascii(b"0.0031308") {
+const INVERSE_OETF_LINEAR_THRESHOLD: FixedI16<U11> = match FixedI16::from_ascii(b"0.0031308") {
     Ok(val) => val,
     Err(_) => panic!("hardcoded threshold should be valid"),
 };
 
-const INVERSE_OETF_LINEAR_MULTIPLIER: FixedI16<U8> = match FixedI16::from_ascii(b"12.92") {
+const INVERSE_OETF_LINEAR_MULTIPLIER: FixedI16<U11> = match FixedI16::from_ascii(b"12.92") {
     Ok(val) => val,
     Err(_) => panic!("hardcoded threshold should be valid"),
 };
 
-const INVERSE_OETF_GAMMA_MULTIPLIER: FixedI16<U8> = match FixedI16::from_ascii(b"1.055") {
+const OETF_GAMMA_MULTIPLIER: FixedI16<U11> = match FixedI16::from_ascii(b"1.055") {
     Ok(val) => val,
     Err(_) => panic!("hardcoded threshold should be valid"),
 };
 
-const OETF_GAMMA_OFFSET: FixedI16<U8> = match FixedI16::from_ascii(b"0.055") {
+const OETF_GAMMA_OFFSET: FixedI16<U11> = match FixedI16::from_ascii(b"0.055") {
     Ok(val) => val,
     Err(_) => panic!("hardcoded threshold should be valid"),
 };
@@ -31,36 +31,51 @@ const OETF_GAMMA_OFFSET: FixedI16<U8> = match FixedI16::from_ascii(b"0.055") {
 /// maps linear light intensity to sRGB.
 ///
 /// See: https://en.wikipedia.org/wiki/SRGB
-pub fn intensity_to_srgb(intensity: FixedU8<U8>) -> FixedU8<U8> {
-    let intensity16 = FixedI16::<U8>::from(intensity);
+pub fn intensity_to_srgb(intensity: FixedI16<U11>) -> FixedU8<U8> {
     if intensity <= INVERSE_OETF_LINEAR_THRESHOLD {
-        FixedU8::from_bits((intensity16 * INVERSE_OETF_LINEAR_MULTIPLIER).to_bits() as u8)
+        FixedU8::from_bits((intensity * INVERSE_OETF_LINEAR_MULTIPLIER).to_bits() as u8)
     } else {
-        let exponent: FixedI16<U8> = FixedI16::<U8>::from_bits(0x100)
+        let exponent: FixedI16<U11> = FixedI16::<U11>::from_bits(0x100)
             / FixedI16::from_ascii(b"2.4").expect("hardcoded threshold should be valid");
         FixedU8::from_bits(
-            (INVERSE_OETF_GAMMA_MULTIPLIER * intensity16.powf(exponent) - OETF_GAMMA_OFFSET)
-                .to_bits() as u8,
+            (OETF_GAMMA_MULTIPLIER * intensity.powf(exponent) - OETF_GAMMA_OFFSET).to_bits()
+                as u8,
         )
     }
 }
 
-pub fn srgb_to_intensity(srgb: FixedU8<U8>) -> Fixed8<U8> {
-    let srgb16 = FixedI16::<U8>::from(srgb);
+/// Opto-electronic transfer function (OETF)
+/// maps sRGB to linear light intensity.
+///
+/// See: https://en.wikipedia.org/wiki/SRGB
+pub fn srgb_to_intensity(srgb: FixedU8<U8>) -> FixedI16<U11> {
+    let srgb16 = FixedI16::<U11>::from(srgb);
     if srgb <= OETF_LINEAR_THRESHOLD {
-        FixedU8::from_bits((srgb16 / INVERSE_OETF_LINEAR_MULTIPLIER).to_bits() as u8)
+        srgb16 / INVERSE_OETF_LINEAR_MULTIPLIER
     } else {
-        srgb
+        let exponent: FixedI16<U11> =
+            FixedI16::<U11>::from_ascii(b"2.4").expect("hardcoded threshold should be valid");
+        ((srgb16 + OETF_GAMMA_OFFSET) / OETF_GAMMA_MULTIPLIER).powf(exponent)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+  use super::*;
 
     #[test]
-    fn it_works() {
-        let result = intensity_to_srgb(INVERSE_OETF_LINEAR_THRESHOLD);
-        assert_eq!(result, 4);
+    fn round_trip() {
+      for srgb_bits in 0u8..=255 {
+        let srgb = FixedU8::<U8>::from_bits(srgb_bits);
+        let intensity= srgb_to_intensity(srgb);
+        println!("{}", intensity);
+        let round_trip = intensity_to_srgb(intensity).to_bits();
+        let distance = if round_trip > srgb_bits {
+          round_trip - srgb_bits
+        } else {
+          srgb_bits - round_trip
+        };
+        assert!(distance <= 2, "for 0x{srgb_bits:x} expected round_trip to be close, but distance is {distance}");
+      }
     }
 }
