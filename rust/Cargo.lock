@@ -3,6 +3,12 @@
 version = 4
 
 [[package]]
+name = "autocfg"
+version = "1.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
+
+[[package]]
 name = "az"
 version = "1.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -51,6 +57,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fixed-exp2"
+version = "0.3.0"
+source = "git+https://github.com/spookyvision/fixed-exp.git?rev=f215a927581ec50ce6bf90c978c5636af9404473#f215a927581ec50ce6bf90c978c5636af9404473"
+dependencies = [
+ "fixed",
+ "num-traits",
+ "typenum",
+]
+
+[[package]]
 name = "gba"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -74,10 +90,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "num-traits"
+version = "0.2.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
+dependencies = [
+ "autocfg",
+]
+
+[[package]]
 name = "pikov-color"
 version = "0.1.0"
 dependencies = [
  "fixed",
+ "fixed-exp2",
 ]
 
 [[package]]
