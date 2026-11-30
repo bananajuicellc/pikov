@@ -4,5 +4,3 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-fixed = "1"
-fixed-exp2 = { git = "https://github.com/spookyvision/fixed-exp.git", rev = "f215a927581ec50ce6bf90c978c5636af9404473" }
