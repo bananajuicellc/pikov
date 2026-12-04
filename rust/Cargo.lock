@@ -37,6 +37,10 @@ name = "pikov-color"
 version = "0.1.0"
 
 [[package]]
+name = "pikov-color-app"
+version = "0.1.0"
+
+[[package]]
 name = "tapiz"
 version = "0.1.0"
 dependencies = [
