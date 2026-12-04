@@ -6,9 +6,10 @@ enum Color {
 }
 
 struct Calibration {
-    target: FixedU8<U8>,
+    // Linear channel intensity.
+    target: u8,
     color: Color,
-    // 5-bit channel for GBA.
+    // Display channel intensity.
     selection: u8,
 }
 
