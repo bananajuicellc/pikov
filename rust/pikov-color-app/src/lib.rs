@@ -11,16 +11,37 @@
 ///
 /// See AppState for the various screens that the app is in and their transitions.
 
+const TOTAL_CALIBRATIONS: usize = 10;
+
 /// This is what we end up storing in the save buffer slot.
 #[repr(C)]
 pub struct SaveState {
     name: String,
     progress: u8,
-    calibrations: [Calibration; 10],
+    calibrations: [Calibration; TOTAL_CALIBRATIONS],
 }
 
+enum CalibrationColor {
+    Black,
+    White,
+    Previous(usize),
+}
+
+type CheckerGrid = (CalibrationColor, CalibrationColor);
+
 /// Graph definition to know what selection to use for the next stage.
-const SAVE_STATE_PREV: [usize; 9] = [0, 0, 1, 1, 2, 2, 3, 3, 7];
+const CHECKER_GRIDS: [CheckerGrid; TOTAL_CALIBRATIONS] = [
+    (CalibrationColor::Black, CalibrationColor::White), // 50% (16)
+    (CalibrationColor::Black, CalibrationColor::Previous(0)), // 25% (8)
+    (CalibrationColor::White, CalibrationColor::Previous(0)), // 75% (24)
+    (CalibrationColor::Black, CalibrationColor::Previous(1)), // 12.5% (4)
+    (CalibrationColor::Previous(0), CalibrationColor::Previous(1)), // 27.5% (12)
+    (CalibrationColor::Previous(0), CalibrationColor::Previous(2)), // 62.5% (20)
+    (CalibrationColor::White, CalibrationColor::Previous(1)), // 87.5% (28)
+    (CalibrationColor::Black, CalibrationColor::Previous(3)), // 6.25% (2)
+    (CalibrationColor::Previous(3), CalibrationColor::Previous(4)), // 18.75% (6)
+    (CalibrationColor::Black, CalibrationColor::Previous(7)), // 3.125% (1)
+];
 
 impl SaveState {
     pub fn new(name: String) -> Self {
