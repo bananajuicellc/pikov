@@ -11,7 +11,7 @@
 ///
 /// See AppState for the various screens that the app is in and their transitions.
 
-const TOTAL_CALIBRATIONS: usize = 10;
+const TOTAL_CALIBRATIONS: usize = 12;
 
 /// This is what we end up storing in the save buffer slot.
 #[repr(C)]
@@ -40,7 +40,9 @@ const CHECKER_GRIDS: [CheckerGrid; TOTAL_CALIBRATIONS] = [
     (CalibrationColor::White, CalibrationColor::Previous(1)), // 87.5% (28)
     (CalibrationColor::Black, CalibrationColor::Previous(3)), // 6.25% (2)
     (CalibrationColor::Previous(3), CalibrationColor::Previous(4)), // 18.75% (6)
-    (CalibrationColor::Black, CalibrationColor::Previous(7)), // 3.125% (1)
+    (CalibrationColor::Black, CalibrationColor::Previous(7)), // 3.125% (1 = (0 + 2) / 2)
+    (CalibrationColor::Previous(3), CalibrationColor::Previous(7)), // 9.375% (3 = (4 + 2) / 2)
+    (CalibrationColor::Previous(3), CalibrationColor::Previous(8)), // 15.625% (5 = (4 + 6) / 2)
 ];
 
 impl SaveState {
@@ -90,6 +92,14 @@ impl SaveState {
                 Calibration {
                     target: 1,
                     selection: 6,
+                },
+                Calibration {
+                    target: 3,
+                    selection: 11,
+                },
+                Calibration {
+                    target: 5,
+                    selection: 14,
                 },
             ],
         }
