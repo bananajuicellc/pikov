@@ -11,12 +11,17 @@
 ///
 /// See AppState for the various screens that the app is in and their transitions.
 
+const NAME_LENGTH: usize = 28; // Chosen to fit the screen with a 1 tile buffer on either side.
 const TOTAL_CALIBRATIONS: usize = 12;
 
 /// This is what we end up storing in the save buffer slot.
 #[repr(C)]
 pub struct SaveState {
-    name: String,
+    // Name in ASCII. Can't use a String because there's no heap. Even if there was, we'd want all
+    // the data today for saving to SRAM.
+    name: [u8; NAME_LENGTH],
+    // Value from 0 to TOTAL_CALIBRATIONS indicating how many of the values in calibrations have
+    // been manually validated.
     progress: u8,
     calibrations: [Calibration; TOTAL_CALIBRATIONS],
 }
@@ -46,7 +51,7 @@ const CHECKER_GRIDS: [CheckerGrid; TOTAL_CALIBRATIONS] = [
 ];
 
 impl SaveState {
-    pub fn new(name: String) -> Self {
+    pub fn new(name: [u8; NAME_LENGTH]) -> Self {
         SaveState {
             name,
             progress: 0,
