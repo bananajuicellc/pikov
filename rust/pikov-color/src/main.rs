@@ -5,9 +5,8 @@
 /// values. Useful for performing linear operations such as alpha blending. Note: sorted so you
 /// could do binary search and interpolation to map intensity back to srgb, but we also provide the
 /// array below for applications that only need to map in one direction.
-/// 
+///
 /// intensity -> srgb creates a 32-byte long bytes string literal mapping an intensity of (index / 32.0) to a 5-bit color channel.
-
 use pikov_color::intensity_to_srgb;
 
 fn main() {
