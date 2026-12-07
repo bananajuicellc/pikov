@@ -19,14 +19,14 @@ const TOTAL_CALIBRATIONS: usize = 12;
 pub struct SaveState {
     // Name in ASCII. Can't use a String because there's no heap. Even if there was, we'd want all
     // the data today for saving to SRAM.
-    name: [u8; NAME_LENGTH],
+    pub name: [u8; NAME_LENGTH],
     // Value from 0 to TOTAL_CALIBRATIONS indicating how many of the values in calibrations have
     // been manually validated.
-    progress: u8,
-    calibrations: [Calibration; TOTAL_CALIBRATIONS],
+    pub progress: u8,
+    pub calibrations: [Calibration; TOTAL_CALIBRATIONS],
 }
 
-enum CalibrationColor {
+pub enum CalibrationColor {
     Black,
     White,
     Previous(usize),
@@ -112,14 +112,14 @@ impl SaveState {
 }
 
 #[repr(C)]
-struct Calibration {
+pub struct Calibration {
     // Linear channel intensity.
-    target: u8,
+    pub target: u8,
     // Display channel intensity.
-    selection: u8,
+    pub selection: u8,
 }
 
-enum AppState {
+pub enum AppState {
     MainMenu, // add struct with selections (new, load)
 
     /// Show the various save slots. With at most 32 bytes per mapping, we could technically
@@ -129,6 +129,10 @@ enum AppState {
     LoadMenu,
     NewMenu,           // slot number, name?
     CalibrationScreen, // forward/back/color/channel/checker color 1/checker color 2.
+}
+
+impl AppState {
+
 }
 
 pub fn add(left: u64, right: u64) -> u64 {
