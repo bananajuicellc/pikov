@@ -1,4 +1,4 @@
 [package]
-name = "pikov-color-app"
+name = "pikov-gba-calibrate-state"
 version = "0.1.0"
 edition = "2024"
