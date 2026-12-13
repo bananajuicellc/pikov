@@ -37,7 +37,7 @@ name = "pikov-color"
 version = "0.1.0"
 
 [[package]]
-name = "pikov-color-app"
+name = "pikov-gba-calibrate-state"
 version = "0.1.0"
 
 [[package]]
