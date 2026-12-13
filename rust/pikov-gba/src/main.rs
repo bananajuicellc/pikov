@@ -13,21 +13,8 @@ fn panic_handler(info: &core::panic::PanicInfo) -> ! {
     loop {}
 }
 
-#[allow(dead_code)]
-const FOO: Align4<[u8; 14]> = include_aligned_bytes!("foo.txt");
-
-#[unsafe(link_section = ".ewram")]
-static FRAME_KEYS: GbaCell<KeyInput> = GbaCell::new(KeyInput::new());
-
-#[unsafe(link_section = ".iwram")]
-extern "C" fn irq_handler(_: IrqBits) {
-    // We'll read the keys during vblank and store it for later.
-    FRAME_KEYS.write(KEYINPUT.read());
-}
-
 #[unsafe(no_mangle)]
 extern "C" fn main() -> ! {
-    RUST_IRQ_HANDLER.write(Some(irq_handler));
     DISPSTAT.write(DisplayStatus::new().with_irq_vblank(true));
     IE.write(IrqBits::VBLANK);
     IME.write(true);
@@ -83,7 +70,7 @@ extern "C" fn main() -> ! {
         BG0VOFS.write(y_off as u16);
 
         // prep next frame
-        let k = FRAME_KEYS.read();
+        let k = KEYINPUT.read();
         backdrop_color = Color(k.to_u16());
         if k.up() {
             y_off = y_off.wrapping_add(1);

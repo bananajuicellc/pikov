@@ -37,15 +37,15 @@ name = "pikov-color"
 version = "0.1.0"
 
 [[package]]
-name = "pikov-gba-calibrate-state"
-version = "0.1.0"
-
-[[package]]
-name = "tapiz"
+name = "pikov-gba"
 version = "0.1.0"
 dependencies = [
  "gba",
 ]
+
+[[package]]
+name = "pikov-gba-calibrate-state"
+version = "0.1.0"
 
 [[package]]
 name = "voladdress"
