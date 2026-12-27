@@ -56,6 +56,7 @@ CopyTilemap:
 	ld [rBGP], a
 
 Done:
+	halt
 	jr Done
 
 
