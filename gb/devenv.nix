@@ -15,6 +15,7 @@
   packages = [
     pkgs.jdk21
     pkgs.git
+    pkgs.gnumake
     pkgs.rgbds
   ];
 

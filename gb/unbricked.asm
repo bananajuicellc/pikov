@@ -21,40 +21,19 @@ WaitVBlank:
     ld de, Tiles
     ld hl, TILEBLOCK2
     ld bc, TilesEnd - Tiles
-CopyTiles:
-    ld a, [de]
-    ld [hli], a
-    inc de
-    dec bc
-    ld a, b
-    or a, c
-    jp nz, CopyTiles
+	call MemCopy
 
     ; Copy the tilemap
     ld de, Tilemap
     ld hl, TILEMAP0
     ld bc, TilemapEnd - Tilemap
-CopyTilemap:
-    ld a, [de]
-    ld [hli], a
-    inc de
-    dec bc
-    ld a, b
-    or a, c
-    jp nz, CopyTilemap
+	call MemCopy
 
     ; Copy the paddle tile
 	ld de, Paddle
 	ld hl, TILEBLOCK0
 	ld bc, PaddleEnd - Paddle
-CopyPaddle:
-	ld a, [de]
-	ld [hli], a
-	inc de
-	dec bc
-	ld a, b
-	or a, c
-	jp nz, CopyPaddle
+	call MemCopy
 
 	ld a, 0
 	ld b, OAM_SIZE
@@ -111,6 +90,20 @@ WaitVBlank2:
 	inc a
 	ld [STARTOF(OAM) + 1], a  ; X = X + 1
     jp Main
+
+; Copy bytes from one area to another.
+; @param de: Source
+; @param hl: Destination
+; @param bc: Length
+MemCopy:
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec bc
+	ld a, b
+	or a, c
+	jp nz, MemCopy
+	ret
 
 Tiles:
 	dw `33333333
