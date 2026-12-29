@@ -65,6 +65,8 @@ ClearOam:
 	; Initialize global variables
 	ld a, 0
 	ld [wFrameCounter], a
+	ld [wCurKeys], a
+	ld [wNewKeys], a
 
 Main:
 	ld a, [rLY]	; Wait until it's *not* VBlank
@@ -75,21 +77,38 @@ WaitVBlank2:
 	cp LY_VBLANK
 	jp c, WaitVBlank2
 
-	ld a, [wFrameCounter]
-	inc a
-	ld [wFrameCounter], a
-	cp a, 15 ; Every 15 frames (a quarter of a second), run the following code
-	jp nz, Main
+	; Check the current keys every frame and move left or right.
+	call UpdateKeys
 
-	; Reset the frame counter back to 0
-	ld a, 0
-	ld [wFrameCounter], a
+	; First, check if the left button is pressed.
+CheckLeft:
+	ld a, [wCurKeys]
+	and a, PAD_LEFT
+	jp z, CheckRight
+Left:
+	; Move the paddle one pixel to the left.
+	ld a, [STARTOF(OAM) + 1]
+	dec a
+	; If we've already hit the edge of the playfield, don't move.
+	cp a, 15
+	jp z, Main
+	ld [STARTOF(OAM) + 1], a
+	jp Main
 
+	; Then check the right button.
+CheckRight:
+	ld a, [wCurKeys]
+	and a, PAD_RIGHT
+	jp z, Main
+Right:
 	; Move the paddle one pixel to the right.
-	ld a, [STARTOF(OAM) + 1]  ; X
+	ld a, [STARTOF(OAM) + 1]
 	inc a
-	ld [STARTOF(OAM) + 1], a  ; X = X + 1
-    jp Main
+	; If we've already hit the edge of the playfield, don't move.
+	cp a, 105
+	jp z, Main
+	ld [STARTOF(OAM) + 1], a
+	jp Main
 
 ; Copy bytes from one area to another.
 ; @param de: Source
@@ -103,6 +122,48 @@ MemCopy:
 	ld a, b
 	or a, c
 	jp nz, MemCopy
+	ret
+
+
+
+
+
+
+UpdateKeys:
+	; Poll half the controller
+	ld a, JOYP_GET_BUTTONS
+	call .onenibble
+	ld b, a ; B7-4 = 1; B3-0 = unpressed buttons
+
+	; Poll the other half
+	ld a, JOYP_GET_CTRL_PAD
+	call .onenibble
+	swap a ; A7-4 = unpressed directions; A3-0 = 1
+	xor a, b ; A = pressed buttons + directions <-- where the pressed flip from 0 to 1.
+	ld b, a ; B = pressed buttons + directions
+
+	; And release the controller
+	ld a, JOYP_GET_NONE
+	ldh [rJOYP], a
+
+	; Combine with previous wCurKeys to make wNewKeys
+	ld a, [wCurKeys]
+	xor a, b ; A = keys that changed state
+	and a, b ; A = keys that changed to pressed
+	ld [wNewKeys], a
+	ld a, b
+	ld [wCurKeys], a
+	ret
+
+.onenibble
+	ldh [rJOYP], a ; switch the key matrix
+	call .knownret ; burn 1- cycles calling a known ret
+	ldh a, [rJOYP] ; ignore value while waiting for the key matrix to settle
+	ldh a, [rJOYP]
+	ldh a, [rJOYP] ; this read counts
+	or a, $F0 ; A7-4 = 1; A3-0 = unpressed keys
+	ret
+.knownret
 	ret
 
 Tiles:
@@ -242,7 +303,6 @@ Tiles:
 	dw `22222222
 	dw `22222222
 	dw `22222222
-
 	dw `11000011
 	dw `11111111
 	dw `11111111
@@ -251,7 +311,6 @@ Tiles:
 	dw `11111111
 	dw `11111111
 	dw `11000022
-
 	dw `11222222
 	dw `11222222
 	dw `11222222
@@ -260,7 +319,6 @@ Tiles:
 	dw `22222222
 	dw `22222222
 	dw `22222222
-
 	dw `22222222
 	dw `22222222
 	dw `22222222
@@ -269,7 +327,6 @@ Tiles:
 	dw `22222222
 	dw `22222222
 	dw `22222222
-
 	dw `22222222
 	dw `22222200
 	dw `22222200
@@ -278,7 +335,6 @@ Tiles:
 	dw `22221111
 	dw `22221111
 	dw `22221111
-
 	dw `11000022
 	dw `00112222
 	dw `00112222
@@ -287,7 +343,6 @@ Tiles:
 	dw `11220000
 	dw `11220000
 	dw `11220000
-
 	dw `22222222
 	dw `22222222
 	dw `22222222
@@ -296,7 +351,6 @@ Tiles:
 	dw `00000000
 	dw `00000000
 	dw `00000000
-
 	dw `22222222
 	dw `22222222
 	dw `22222222
@@ -305,7 +359,6 @@ Tiles:
 	dw `11110022
 	dw `11110022
 	dw `11110022
-
 	dw `22221111
 	dw `22221111
 	dw `22221111
@@ -314,7 +367,6 @@ Tiles:
 	dw `22222211
 	dw `22222211
 	dw `22222222
-
 	dw `11220000
 	dw `11110000
 	dw `11110000
@@ -323,7 +375,6 @@ Tiles:
 	dw `11111111
 	dw `11111111
 	dw `22222222
-
 	dw `00000000
 	dw `00111111
 	dw `00111111
@@ -332,7 +383,6 @@ Tiles:
 	dw `11111111
 	dw `11111111
 	dw `22222222
-
 	dw `11110022
 	dw `11000022
 	dw `11000022
@@ -341,7 +391,6 @@ Tiles:
 	dw `00222222
 	dw `00222222
 	dw `22222222
-
 TilesEnd:
 
 Tilemap:
@@ -375,6 +424,11 @@ Paddle:
     dw `00000000
     dw `00000000
 PaddleEnd:
+
+
+SECTION "Input Variables", WRAM0
+wCurKeys: db
+wNewKeys: db
 
 SECTION "Counter", WRAM0
 wFrameCounter: db
