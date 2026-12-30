@@ -46,6 +46,15 @@ TitleScreenLoop:
 	and PAD_START
 	jr z, TitleScreenLoop
 
+WaitVBlank3:
+    ld a, [rLY]
+    cp LY_VBLANK
+    jp c, WaitVBlank3
+
+    ; Turn the LCD off
+    ld a, 0
+    ld [rLCDC], a
+
     ; Copy the tile data
     ld de, Tiles
     ld hl, TILEBLOCK2
