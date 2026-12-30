@@ -35,6 +35,12 @@ WaitVBlank:
 	ld bc, PaddleEnd - Paddle
 	call MemCopy
 
+	; Copy the ball tile
+	ld de, Ball
+	ld hl, TILEBLOCK0 + (PaddleEnd - Paddle)
+	ld bc, BallEnd - Ball
+	call MemCopy
+	
 	ld a, 0
 	ld b, OAM_SIZE
 	ld hl, STARTOF(OAM)
@@ -43,6 +49,7 @@ ClearOam:
 	dec b
 	jp nz, ClearOam
 
+	; Initialize the paddle sprite in OAM
 	ld hl, STARTOF(OAM)
 	ld a, 128 + 16
 	ld [hli], a  ; Y
@@ -51,6 +58,21 @@ ClearOam:
 	ld a, 0
 	ld [hli], a  ; Tile ID
 	ld [hli], a  ; Attributes
+	; Now initialize the ball sprite
+	ld a, 100 + 16
+	ld [hli], a ; Y
+	ld a, 32 + 8
+	ld [hli], a ; X
+	ld a, 1
+	ld [hli], a ; Tile ID
+	ld a, 0
+	ld [hli], a ; Attributes
+
+	; The ball starts out going up and to the right
+	ld a, 1
+	ld [wBallMomentumX], a
+	ld a, -1
+	ld [wBallMomentumY], a
 
     ; Turn the LCD on
     ld a, LCDC_ON | LCDC_BG_ON | LCDC_OBJ_ON
@@ -64,9 +86,9 @@ ClearOam:
 
 	; Initialize global variables
 	ld a, 0
-	ld [wFrameCounter], a
 	ld [wCurKeys], a
 	ld [wNewKeys], a
+
 
 Main:
 	ld a, [rLY]	; Wait until it's *not* VBlank
@@ -76,6 +98,19 @@ WaitVBlank2:
 	ld a, [rLY]
 	cp LY_VBLANK
 	jp c, WaitVBlank2
+
+	; Add the ball's momentum to its position in OAM.
+	ld a, [wBallMomentumX]
+	ld b, a
+	ld a, [STARTOF(OAM) + 5]
+	add a, b
+	ld [STARTOF(OAM) + 5], a
+
+	ld a, [wBallMomentumY]
+	ld b, a
+	ld a, [STARTOF(OAM) + 4]
+	add a, b
+	ld [STARTOF(OAM) + 4], a
 
 	; Check the current keys every frame and move left or right.
 	call UpdateKeys
@@ -123,11 +158,6 @@ MemCopy:
 	or a, c
 	jp nz, MemCopy
 	ret
-
-
-
-
-
 
 UpdateKeys:
 	; Poll half the controller
@@ -425,10 +455,21 @@ Paddle:
     dw `00000000
 PaddleEnd:
 
+Ball:
+    dw `00033000
+    dw `00322300
+    dw `03222230
+    dw `03222230
+    dw `00322300
+    dw `00033000
+    dw `00000000
+    dw `00000000
+BallEnd:
 
 SECTION "Input Variables", WRAM0
 wCurKeys: db
 wNewKeys: db
 
-SECTION "Counter", WRAM0
-wFrameCounter: db
+SECTION "Ball Data", WRAM0
+wBallMomentumX: db
+wBallMomentumY: db
