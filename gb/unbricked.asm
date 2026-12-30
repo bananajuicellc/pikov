@@ -171,9 +171,10 @@ BounceOnBottom:
 BounceDone:
 
 	; First, check if the ball is low enough to bounce off the paddle.
-	ld a, [STARTOF(OAM)]
+	ld a, [STARTOF(OAM)] ; Paddle's Y position.
 	ld b, a
-	ld a, [STARTOF(OAM) + 4]
+	ld a, [STARTOF(OAM) + 4] ; Ball's Y position.
+	add a, 4
 	cp a, b
 	jp nz, PaddleBounceDone ; If the ball isn't at the same Y position as the paddle, it can't bounce.
 	; Now let's compare the X positions of the objects to see if they're touching.
